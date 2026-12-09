@@ -1,0 +1,23 @@
+name: Proponer una mejora
+description: Proponer una mejora acotada para datos, sonido, interfaz o documentación.
+title: "[Mejora]: "
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema u oportunidad
+      description: Explicá a quién ayuda y con qué evidencia.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Resultado mínimo útil
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Fuente y licencia de datos
+      description: Si aplica, enlazá la fuente y aclarar si es estática o en tiempo real.

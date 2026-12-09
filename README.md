@@ -4,7 +4,15 @@
 > Cada línea tiene su timbre. Cada viaje su nota. Todo junto es una pieza que nunca suena igual dos veces.
 
 **Demo en vivo →** https://amba-trenes-sonoros.vercel.app
-**Post con el detrás de escena →** https://juanchi.dev/blog/datos-abiertos-transporte-creatividad-datos-publicos-trenes-buenos-aires
+
+**Post con el detrás de escena →** https://juanchi.dev/es/blog/datos-abiertos-transporte-creatividad-datos-publicos-trenes-buenos-aires
+
+[![CI](https://github.com/JuanTorchia/amba-trenes-sonoros/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/amba-trenes-sonoros/actions/workflows/ci.yml)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Demo](https://img.shields.io/badge/demo-live-0f766e)](https://amba-trenes-sonoros.vercel.app)
+
+[![Captura real de AMBA Trenes Sonoros con siete líneas activas](docs/assets/amba-trenes-sonoros-live.png)](https://amba-trenes-sonoros.vercel.app)
 
 ---
 
@@ -29,6 +37,10 @@ pnpm dev          # http://localhost:3000
 ```
 
 Si estás sin red o el mirror de datos.gob.ar está caído, el comando usa un dataset sintético de fallback para que el build nunca rompa.
+
+La salida esperada es `data/schedule.json` con `source`, `generatedAt`, `lines` y
+`trips`. Para entender el formato sin descargar todo el GTFS, usá el
+[ejemplo mínimo comentado](examples/README.md).
 
 ## Deploy (Vercel)
 
@@ -58,6 +70,9 @@ No hace falta configurar variables de entorno.
 - **Tailwind CSS v4**
 - **Tone.js** (síntesis en browser)
 - **Framer Motion** (transiciones de la lista de trenes)
+
+Compatibilidad: Node.js 22+, pnpm 9.12.3 y un browser moderno con Web Audio.
+El audio sólo empieza después de una interacción explícita del usuario.
 
 ## Licencia
 

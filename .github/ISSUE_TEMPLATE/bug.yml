@@ -1,0 +1,26 @@
+name: Reportar un bug
+description: Informar un problema reproducible en la demo, los datos o el audio.
+title: "[Bug]: "
+labels: [bug, needs-triage]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      placeholder: Browser, OS, dispositivo, Node.js y commit si es local
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproducción
+      description: Pasos, muestra mínima, resultado esperado y resultado actual.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [GTFS y schedule, Sonificación, Interfaz, Build y deploy, Documentación]
+    validations:
+      required: true

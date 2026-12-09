@@ -1,0 +1,31 @@
+{
+  "source": "synthetic-example",
+  "generatedAt": "2026-12-09T00:00:00.000Z",
+  "lines": ["sarmiento", "roca", "mitre"],
+  "trips": [
+    {
+      "tripId": "sarmiento-example-dawn",
+      "lineId": "sarmiento",
+      "routeName": "Sarmiento",
+      "headsign": "Cabecera",
+      "startsAtMinute": 300,
+      "durationMinutes": 45
+    },
+    {
+      "tripId": "roca-example-peak",
+      "lineId": "roca",
+      "routeName": "Roca",
+      "headsign": "Cabecera",
+      "startsAtMinute": 480,
+      "durationMinutes": 55
+    },
+    {
+      "tripId": "mitre-example-night",
+      "lineId": "mitre",
+      "routeName": "Mitre",
+      "headsign": "Cabecera",
+      "startsAtMinute": 1380,
+      "durationMinutes": 50
+    }
+  ]
+}
