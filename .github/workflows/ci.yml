@@ -18,9 +18,11 @@ jobs:
           version: 9.12.3
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Las pruebas importan .ts sin flags, y Node 22 lo permite desde 22.18.
+          node-version: ^22.18.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Validate the public example
         run: node -e 'const s=require("./examples/sample-schedule.json"); if(s.trips.length!==3 || s.trips.some(t => !s.lines.includes(t.lineId))) process.exit(1)'
+      - run: pnpm test
       - run: pnpm build
