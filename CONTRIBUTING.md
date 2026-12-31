@@ -4,11 +4,15 @@ Instalá Node.js 22+, activá pnpm 9.12.3 y ejecutá `pnpm install --frozen-lock
 
 Usá fixtures sintéticas en issues y tests. No publiques credenciales, datos personales ni feeds obtenidos mediante acuerdos privados. Explicá qué comando corriste y qué cambió en la sonificación o en el contrato de datos.
 
-## Pruebas sin audio
+## Pruebas sin audio ni descargas de horarios
 
-Con Node.js 22.18+ podés correr `node --test tests/sonificacion.test.mjs` (o `pnpm test`).
-La prueba carga los módulos TypeScript directamente y usa `node:module` para sustituir
-el horario y Tone por una muestra sintética y un registro de llamadas. No hace falta
-instalar dependencias, bajar el GTFS ni conectar parlantes. Verifica qué notas se
-piden y para qué línea. La calidad del sonido y el inicio de audio en el navegador
-se prueban aparte.
+Con Node.js 22.18+ y las dependencias instaladas, corré `pnpm test` para probar
+la sonificación y la actualización GTFS. También podés correr cada parte por separado.
+
+- `node --test tests/sonificacion.test.mjs` funciona sin instalar dependencias.
+  Usa un horario sintético y registra las llamadas a Tone para verificar qué notas
+  se piden y con qué mezcla. La calidad del sonido y el inicio del audio en el
+  navegador se prueban aparte.
+- `node --test tests/gtfs.test.mjs` requiere `pnpm install --frozen-lockfile`
+  porque usa `adm-zip` para crear y leer archivos sintéticos. Usa respuestas HTTP
+  simuladas y directorios temporales. El horario del proyecto queda intacto.

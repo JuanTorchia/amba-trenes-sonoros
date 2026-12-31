@@ -4,7 +4,7 @@
   "private": true,
   "description": "Música generativa a partir de los horarios GTFS de los trenes del AMBA",
   "scripts": {
-    "test": "node --test tests/sonificacion.test.mjs",
+    "test": "node --test tests/sonificacion.test.mjs tests/gtfs.test.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
