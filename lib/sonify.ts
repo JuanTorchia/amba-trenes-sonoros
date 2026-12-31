@@ -72,7 +72,11 @@ export class TrainsConductor {
   private reverb: Tone.Reverb | null = null;
   private started = false;
 
-  constructor(private lines: LineDefinition[]) {}
+  private readonly lines: LineDefinition[];
+
+  constructor(lines: LineDefinition[]) {
+    this.lines = lines;
+  }
 
   async start(): Promise<void> {
     if (this.started) return;

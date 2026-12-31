@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { test } from "node:test";
+import { synths } from "./tone.mjs";
+
+// Node no conoce los alias de Next. Sustituimos sólo el horario y la salida de audio.
+const aliases = new Map([
+  ["@/data/schedule.json", "./horario.mjs"],
+  ["tone", "./tone.mjs"],
+  ["./scales", "../lib/scales.ts"],
+]);
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    const path = aliases.get(specifier);
+    return path ? next(new URL(path, import.meta.url).href, context) : next(specifier, context);
+  },
+});
+const { getActiveTrainsAt, getLines, nowToMinute } = await import("../lib/schedule.ts");
+const { noteForIndex } = await import("../lib/scales.ts");
+const { TrainsConductor } = await import("../lib/sonify.ts");
+hooks.deregister();
+
+test("el viaje incluye la salida y excluye la llegada, con reloj local fijo", () => {
+  const t = nowToMinute(new Date(2026, 0, 2, 8, 0, 59));
+  assert.equal(t, 480);
+  const active = (minute) => getActiveTrainsAt(minute).map(({ tripId, progress, note }) =>
+    [tripId, progress, note]);
+  assert.deepEqual(active(t - 1), []);
+  assert.deepEqual(active(t), [["a", 0, "C3"]]);
+  assert.deepEqual(active(t + 5), [["a", 0.5, "C3"], ["b", 0, "C4"]]);
+  assert.deepEqual(active(t + 10), [["c", 0, "C5"]]);
+  assert.deepEqual(active(t + 11), []);
+  assert.deepEqual(active(t - 1440), active(t));
+  assert.deepEqual(active(t + 1440), active(t));
+});
+
+test("cada 15 minutos se repiten los cinco grados de tres octavas", () => {
+  const notes = [3, 4, 5].flatMap(octave => [..."CDEGA"].map(name => name + octave));
+  for (let i = 0; i < 1440; i++) assert.equal(noteForIndex(i), notes[i % 15]);
+});
+
+function conductor(t) {
+  synths.length = 0;
+  const engine = new TrainsConductor(getLines());
+  t.after(() => engine.stop());
+  return engine;
+}
+
+test("cada línea recibe hasta cuatro notas distintas por pulso", async (t) => {
+  const engine = conductor(t);
+  const [sur, norte] = getActiveTrainsAt(485);
+  const trains = ["C3", "C3", "D3", "E3", "G3", "A3"].map(note => ({ ...sur, note }));
+  engine.playTick([...trains, norte]);
+  assert.equal(synths.length, 0);
+  await engine.start();
+  engine.playTick([...trains, norte]);
+  assert.deepEqual(synths.map(s => s.calls), [[["C3", "D3", "E3", "G3"]], [["C4"]]]);
+});
+
+test("silenciar y regular una línea deja a la otra independiente", async (t) => {
+  const engine = conductor(t);
+  const trains = getActiveTrainsAt(485);
+  await engine.start();
+  const [sur, norte] = synths;
+  engine.setLineVolumeDb("norte", -12);
+  engine.setMuted("sur", true);
+  engine.playTick(trains);
+  assert.equal(sur.output.mute, true);
+  assert.equal(sur.output.volume.value, 0);
+  assert.equal(norte.output.mute, false);
+  assert.equal(norte.output.volume.value, -12);
+  assert.deepEqual(sur.calls, []);
+  assert.deepEqual(norte.calls, [["C4"]]);
+  engine.setMuted("sur", false);
+  engine.playTick(trains);
+  assert.equal(sur.output.mute, false);
+  assert.deepEqual(sur.calls, [["C3"]]);
+  assert.deepEqual(norte.calls, [["C4"], ["C4"]]);
+});
