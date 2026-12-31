@@ -46,6 +46,21 @@ La salida esperada es `data/schedule.json` con `source`, `generatedAt`, `lines` 
 `trips`. Para entender el formato sin descargar todo el GTFS, usá el
 [ejemplo mínimo comentado](examples/README.md).
 
+## Escuchar con el teclado
+
+- Con Tab llegás a **Escuchar el AMBA**. Pulsá Enter o Espacio para iniciar o
+  pausar. El navegador puede bloquear el inicio automático del audio. Abrir la
+  página no inicia la reproducción.
+- Con Espacio desmarcá **Seguir hora actual**. Pasá con Tab a **Hora programada**
+  y usá las flechas para avanzar o retroceder un minuto. Inicio y Fin llevan a
+  00:00 y 23:59. Volvé a marcar la casilla para recuperar la hora local.
+- Cada línea tiene su propio botón **Silenciar**. Pulsado significa silenciada.
+  Mientras esté así, Tab salta el volumen de esa línea. Al reactivarla, recuperás
+  el nivel anterior. Las flechas cambian el volumen de a un decibel.
+
+El reloj recorre un día de servicio programado. Los trenes no se ubican por GPS.
+[Prueba de teclado en Chromium](CONTRIBUTING.md#probar-los-controles-en-chromium).
+
 ## Deploy (Vercel)
 
 Este proyecto es **100% estático** una vez construido. El `prebuild` genera el schedule en JSON y el runtime lo consume sin tocar la red.

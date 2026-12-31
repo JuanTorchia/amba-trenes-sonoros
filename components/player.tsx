@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, Clock } from "lucide-react";
 import type { LineDefinition } from "@/lib/lines";
@@ -14,7 +14,9 @@ const TICK_MS = 5000;
 
 export function Player({ lines }: { lines: LineDefinition[] }) {
   const [playing, setPlaying] = useState(false);
-  const [minute, setMinute] = useState<number>(() => nowToMinute());
+  const [minute, setMinute] = useState(0);
+  const [ready, setReady] = useState(false);
+  const timeHint = useId();
   const [followClock, setFollowClock] = useState(true);
   const [active, setActive] = useState<ActiveTrain[]>([]);
   const [muted, setMuted] = useState<Record<string, boolean>>({});
@@ -23,6 +25,9 @@ export function Player({ lines }: { lines: LineDefinition[] }) {
   // Instanciamos el conductor una sola vez
   useEffect(() => {
     conductorRef.current = new TrainsConductor(lines);
+    // La hora local del navegador puede diferir de la del HTML generado en el build.
+    setMinute(nowToMinute());
+    setReady(true);
     return () => conductorRef.current?.stop();
   }, [lines]);
 
@@ -76,9 +81,11 @@ export function Player({ lines }: { lines: LineDefinition[] }) {
   const timeLabel = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 
   return (
-    <section className="max-w-5xl mx-auto px-6 py-12">
+    <section aria-label="Reproductor de trenes" className="reproductor max-w-5xl mx-auto px-6 py-12">
       <div className="flex flex-col md:flex-row md:items-center gap-6 mb-10">
         <motion.button
+          type="button"
+          disabled={!ready}
           whileTap={{ scale: 0.95 }}
           onClick={togglePlay}
           className={cn(
@@ -88,18 +95,22 @@ export function Player({ lines }: { lines: LineDefinition[] }) {
               : "bg-white/10 hover:bg-white/20 border border-white/10"
           )}
         >
-          {playing ? <Pause size={20} /> : <Play size={20} />}
+          {playing ? <Pause aria-hidden="true" size={20} /> : <Play aria-hidden="true" size={20} />}
           {playing ? "Pausar sonificación" : "Escuchar el AMBA"}
         </motion.button>
 
         <div className="flex items-center gap-3 text-[var(--color-muted)]">
-          <Clock size={16} />
-          <span className="font-mono text-2xl text-white">{timeLabel}</span>
+          <Clock aria-hidden="true" size={16} />
+          <span className="font-mono text-2xl text-white">{ready ? timeLabel : "--:--"}</span>
           <label className="flex items-center gap-2 text-sm ml-4">
             <input
               type="checkbox"
               checked={followClock}
-              onChange={(e) => setFollowClock(e.target.checked)}
+              aria-describedby={timeHint}
+              onChange={(e) => {
+                setFollowClock(e.target.checked);
+                if (e.target.checked) setMinute(nowToMinute());
+              }}
               className="accent-amber-400"
             />
             Seguir hora actual
@@ -108,12 +119,17 @@ export function Player({ lines }: { lines: LineDefinition[] }) {
       </div>
 
       <div className="mb-8">
+        <p id={timeHint} className="mb-2 text-sm text-[var(--color-muted)]">
+          Desmarcá «Seguir hora actual» para elegir la hora con las flechas.
+        </p>
         <input
+          aria-label="Hora programada"
+          aria-valuetext={ready ? timeLabel : "--:--"}
           type="range"
           min={0}
           max={1439}
           value={minute}
-          disabled={followClock}
+          disabled={followClock || !ready}
           onChange={(e) => setMinute(Number(e.target.value))}
           className="w-full accent-amber-400 disabled:opacity-40"
         />

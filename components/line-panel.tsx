@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import type { LineDefinition } from "@/lib/lines";
 
@@ -22,12 +23,13 @@ const SYNTH_LABEL: Record<LineDefinition["synth"], string> = {
 };
 
 export function LinePanel({ line, activeCount, muted, onToggleMute, onVolumeChange }: Props) {
+  const [volume, setVolume] = useState(0);
   return (
     <div
       className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-4"
       style={{ borderLeft: `4px solid ${line.color}` }}
     >
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
           <div className="font-semibold">{line.name}</div>
           <div className="text-xs text-[var(--color-muted)] font-mono">
@@ -42,21 +44,32 @@ export function LinePanel({ line, activeCount, muted, onToggleMute, onVolumeChan
             {activeCount} trenes
           </span>
           <button
-            aria-label={muted ? "Reactivar línea" : "Silenciar línea"}
+            type="button"
+            aria-label={`Silenciar línea ${line.name}`}
+            aria-pressed={muted}
             onClick={onToggleMute}
-            className="text-[var(--color-muted)] hover:text-white transition"
+            className="rounded p-2 text-[var(--color-muted)] hover:text-white transition"
           >
-            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            {muted ? <VolumeX aria-hidden="true" size={18} /> : <Volume2 aria-hidden="true" size={18} />}
           </button>
         </div>
       </div>
+      <div aria-hidden="true" className="text-xs text-[var(--color-muted)]">
+        Volumen · {volume} dB{muted ? " · Silenciada" : ""}
+      </div>
       <input
+        aria-label={`Volumen de ${line.name}`}
+        aria-valuetext={`${volume} dB`}
         type="range"
         min={-30}
         max={6}
-        defaultValue={0}
+        value={volume}
         disabled={muted}
-        onChange={(e) => onVolumeChange(Number(e.target.value))}
+        onChange={(e) => {
+          const db = e.target.valueAsNumber;
+          setVolume(db);
+          onVolumeChange(db);
+        }}
         className="w-full accent-amber-400 disabled:opacity-30"
       />
     </div>
