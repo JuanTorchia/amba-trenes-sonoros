@@ -13,8 +13,9 @@ export class Volume {
 }
 
 export class Compressor {
+  constructor(options) { this.options = options; }
   toDestination() { this.output = "destination"; return this; }
-  dispose() {}
+  dispose() { this.disposed = true; }
 }
 
 export class Reverb {
