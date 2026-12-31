@@ -46,7 +46,7 @@ Si lo hacés, abrí un PR.
 
 ## Cambiar fuente de datos
 
-El arreglo `GTFS_SOURCES` en [`scripts/build-gtfs.ts`](../scripts/build-gtfs.ts) permite múltiples URLs. Se prueban en orden hasta que una responda OK. Sumá tu mirror si tenés uno más confiable.
+El arreglo `GTFS_SOURCES` en [`scripts/build-gtfs.ts`](../scripts/build-gtfs.ts) permite múltiples URLs. Se prueban en orden hasta encontrar un ZIP utilizable. Por ahora no se autorizan redirecciones. Para proponer otra URL, incluí un enlace público que confirme su vigencia, licencia y atribución.
 
 ## Contribuir
 

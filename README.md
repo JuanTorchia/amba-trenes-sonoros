@@ -32,11 +32,15 @@ Es también un ejemplo de **pensamiento arquitectónico bajo restricciones reale
 
 ```bash
 pnpm install
-pnpm gtfs:fetch   # baja el GTFS real desde datos.gob.ar y genera data/schedule.json
+pnpm gtfs:fetch   # intenta actualizar data/schedule.json con un día programado
 pnpm dev          # http://localhost:3000
 ```
 
-Si estás sin red o el mirror de datos.gob.ar está caído, el comando usa un dataset sintético de fallback para que el build nunca rompa.
+Mientras se busca una fuente pública vigente con licencia explícita ([#2](https://github.com/JuanTorchia/amba-trenes-sonoros/issues/2)), el horario incluido es sintético. Si ninguna descarga es utilizable se conserva el archivo anterior. Sólo se genera una muestra si el archivo falta.
+
+Para un GTFS válido, `referenceDate` indica el día programado en formato AAAAMMDD. Por defecto se toma la fecha de Buenos Aires o, en fin de semana, el lunes siguiente. Podés indicar otra fecha de lunes a viernes con `pnpm gtfs:fetch AAAAMMDD`. La fecha elegida debe tener servicio y el feed debe seguir vigente el día de ejecución. El reproductor recorre ese día fijo, sin inferir posiciones reales.
+
+Con Node 22.18+ y las dependencias instaladas, `node --test tests/gtfs.test.mjs` verifica la actualización con ZIPs sintéticos en un directorio temporal, sin red.
 
 La salida esperada es `data/schedule.json` con `source`, `generatedAt`, `lines` y
 `trips`. Para entender el formato sin descargar todo el GTFS, usá el

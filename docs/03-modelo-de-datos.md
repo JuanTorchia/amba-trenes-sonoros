@@ -38,14 +38,20 @@ El más grande. Una fila por cada parada de cada viaje. Miles de miles de filas.
 | `stop_sequence` | orden dentro del viaje |
 
 De acá derivamos para cada viaje:
-- **Hora de inicio** = mínimo `departure_time` del trip.
-- **Hora de fin** = máximo `arrival_time` del trip.
-- **Duración** = fin − inicio.
+- Se toma `departure_time` o, si está vacío, `arrival_time`. Se omiten las paradas intermedias sin hora.
+- **Duración** = máximo − mínimo en minutos, antes de normalizar la salida a un reloj de 24 horas.
+
+## Calendario del servicio
+
+El build guarda en `source` la URL que entregó el ZIP aceptado y en `referenceDate` la fecha programada (AAAAMMDD). Los archivos sintéticos o anteriores pueden no traer fecha. El campo `generatedAt` indica cuándo se generó el JSON.
+
+Se seleccionan los `service_id` del día de la semana dentro del intervalo inclusivo de `calendar.txt`. Para la fecha elegida se aplican las altas (1) y bajas (2) de [`calendar_dates.txt`](https://gtfs.org/documentation/schedule/reference/#calendar_datestxt). También se admiten servicios enumerados sólo por fechas. Si no quedan viajes AMBA válidos se conserva el archivo previo.
+
+Se comprueba el vencimiento contra la fecha real de Buenos Aires. Cuentan los calendarios de servicios usados por rutas reconocidas y las altas explícitas. Una baja futura no extiende el plazo. Si `feed_info.txt` declara límites, deben incluir tanto la fecha de ejecución como la de referencia.
 
 ## Lo que NO usamos (y por qué)
 
 - **`stops.txt`** (estaciones con lat/lon): no mostramos mapa todavía. En una v2 sí.
-- **`calendar.txt`** / **`calendar_dates.txt`**: simplificamos al "día promedio". No distinguimos hábil de fin de semana. Tradeoff consciente: más simple, menos preciso.
 - **`shapes.txt`** (polylines del recorrido): solo útil con visualización geográfica.
 - **`fare_rules.txt`**: irrelevante para sonificación.
 

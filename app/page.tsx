@@ -26,6 +26,9 @@ export default function HomePage() {
           </p>
           <div className="mt-3 text-xs text-[var(--color-muted)] font-mono">
             {meta.totalTrips.toLocaleString("es-AR")} viajes · fuente: {meta.source}
+            {meta.referenceDate && (
+              <> · día programado: {meta.referenceDate.replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")}</>
+            )}
           </div>
         </div>
       </div>
