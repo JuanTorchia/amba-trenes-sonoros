@@ -6,7 +6,7 @@ Usá fixtures sintéticas en issues y tests. No publiques credenciales, datos pe
 
 ## Pruebas sin audio
 
-Con Node.js 22.15+ podés correr `node --test tests/sonificacion.test.mjs` (o `pnpm test`).
+Con Node.js 22.18+ podés correr `node --test tests/sonificacion.test.mjs` (o `pnpm test`).
 La prueba carga los módulos TypeScript directamente y usa `node:module` para sustituir
 el horario y Tone por una muestra sintética y un registro de llamadas. No hace falta
 instalar dependencias, bajar el GTFS ni conectar parlantes. Verifica qué notas se
