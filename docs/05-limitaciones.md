@@ -8,11 +8,9 @@ Lo que sonificamos es el **horario programado**, no la posición real de los tre
 
 **Por qué**: no existe GTFS-RT público para ferrocarriles argentinos. Las APIs alternativas requieren convenios o caen en zona legal ambigua. Ver [`00-contexto.md`](00-contexto.md).
 
-## No distingue días
+## Repite un solo día
 
-Todos los días suenan igual. No separamos "hábiles" de "sábados/domingos/feriados".
-
-**Por qué**: `calendar.txt` de GTFS permite esa distinción, pero tendríamos que regenerar el schedule por servicio y decidir en runtime cuál aplica. Más código, no más arte. Descartado.
+El build selecciona un día de lunes a viernes con sus excepciones, que puede ser feriado. El reproductor repite el horario programado para esa fecha hasta la próxima actualización. Al cambiar la hora sólo cambia el minuto dentro de ese horario.
 
 ## Normaliza horas > 24:00
 
@@ -22,7 +20,7 @@ GTFS permite `25:30:00` para un viaje que sale el día X a las 01:30 AM del día
 
 ## Depende del estado de datos.gob.ar
 
-El GTFS que bajamos en build-time lo publica el Ministerio de Transporte. Si dejan de publicar, dejamos de actualizar. Si publican con datos viejos, nosotros también.
+Las fuentes configuradas pueden fallar o publicar datos vencidos. Que el sitio cargue no garantiza una actualización reciente. Revisá la fuente y la fecha de referencia cuando esté disponible.
 
 **Mitigación**: `data/schedule.json` queda committeado. Aunque el mirror se caiga, el sitio sigue funcionando con el último snapshot válido.
 

@@ -59,7 +59,12 @@ export function getLines() {
 }
 
 export function getScheduleMeta() {
-  return { generatedAt: schedule.generatedAt, source: schedule.source, totalTrips: schedule.trips.length };
+  return {
+    generatedAt: schedule.generatedAt,
+    source: schedule.source,
+    referenceDate: schedule.referenceDate,
+    totalTrips: schedule.trips.length,
+  };
 }
 
 export function nowToMinute(date = new Date()): number {

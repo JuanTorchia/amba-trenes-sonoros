@@ -41,7 +41,7 @@ Diagrama mental rápido:
 
 ### 1. Build (ejecuta una vez, en Vercel)
 
-`scripts/build-gtfs.ts` baja el GTFS, lo parsea, y escribe `data/schedule.json`. Si no hay red, usa `FALLBACK_SCHEDULE`. Si falla el parse, también. Nunca rompe el build.
+`scripts/build-gtfs.ts` delega en `scripts/gtfs.ts` la descarga y selección de un día programado. Si ninguna fuente pasa las comprobaciones, conserva `data/schedule.json` tal cual. Sólo crea `FALLBACK_SCHEDULE` cuando falta el archivo.
 
 ### 2. Server Components (HTML del primer paint)
 
