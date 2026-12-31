@@ -68,6 +68,7 @@ function buildSynth(kind: SynthKind): AnyPolySynth {
 export class TrainsConductor {
   private voices = new Map<string, LineVoice>();
   private masterVolume: Tone.Volume | null = null;
+  private limiter: Tone.Compressor | null = null;
   private reverb: Tone.Reverb | null = null;
   private started = false;
 
@@ -84,7 +85,16 @@ export class TrainsConductor {
     if (this.started) return;
     await Tone.start();
 
-    this.masterVolume = new Tone.Volume(-6).toDestination();
+    // Las siete líneas juntas superan 0 dBFS y el navegador recorta lo que sobra.
+    // Tone.Limiter no alcanza: hereda un codo de 30 dB y deja pasar los picos.
+    this.limiter = new Tone.Compressor({
+      threshold: -6,
+      knee: 0,
+      ratio: 20,
+      attack: 0.001,
+      release: 0.25,
+    }).toDestination();
+    this.masterVolume = new Tone.Volume(-15).connect(this.limiter);
     this.reverb = new Tone.Reverb({ decay: 3, wet: 0.25 }).connect(this.masterVolume);
 
     for (const [id, line] of this.mix) {
@@ -107,6 +117,7 @@ export class TrainsConductor {
     }
     this.reverb?.dispose();
     this.masterVolume?.dispose();
+    this.limiter?.dispose();
     this.voices.clear();
     this.started = false;
   }

@@ -48,7 +48,8 @@ De madrugada quedan 2–3 trenes activos como mucho. El silencio entre pulsos se
 ## Efectos globales
 
 - **Reverb** suave (~3s de decay, 25% wet) para unificar los timbres y que no suene seco.
-- **Volumen maestro** a −6 dB para headroom cuando todo se superpone.
+- **Volumen maestro** a −15 dB para headroom cuando todo se superpone.
+- **Limitador** a la salida: contiene los picos cuando pulsan muchas líneas o se suben los volúmenes, para que el navegador no recorte la señal.
 - **Release corto** (~1.5s) en los sintetizadores tonales para que los pulsos se distingan.
 
 Todo en [`lib/sonify.ts`](../lib/sonify.ts).

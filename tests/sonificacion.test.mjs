@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
-import { synths } from "./tone.mjs";
+import { Compressor, synths } from "./tone.mjs";
 
 // Node no conoce los alias de Next. Sustituimos sólo el horario y la salida de audio.
 const aliases = new Map([
@@ -55,6 +55,16 @@ test("cada línea recibe hasta cuatro notas distintas por pulso", async (t) => {
   await engine.start();
   engine.playTick([...trains, norte]);
   assert.deepEqual(synths.map(s => s.calls), [[["C3", "D3", "E3", "G3"]], [["C4"]]]);
+});
+
+test("la mezcla completa pasa por el limitador antes de la salida", async (t) => {
+  const engine = conductor(t);
+  await engine.start();
+  for (const { effect: reverb } of synths) {
+    const limiter = reverb.output.output;
+    assert.ok(limiter instanceof Compressor);
+    assert.equal(limiter.output, "destination");
+  }
 });
 
 test("silenciar y regular una línea deja a la otra independiente", async (t) => {
