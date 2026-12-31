@@ -51,10 +51,9 @@ export function Player({ lines }: { lines: LineDefinition[] }) {
       setPlaying(true);
     } else {
       conductorRef.current?.stop();
-      conductorRef.current = new TrainsConductor(lines);
       setPlaying(false);
     }
-  }, [playing, lines]);
+  }, [playing]);
 
   const toggleMute = useCallback((lineId: string) => {
     setMuted((prev) => {
