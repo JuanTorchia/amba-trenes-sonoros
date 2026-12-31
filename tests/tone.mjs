@@ -8,19 +8,24 @@ export class Volume {
   constructor(db) {
     this.volume = { value: db, rampTo: (next) => { this.volume.value = next; } };
   }
-  toDestination() { return this; }
+  connect(output) { this.output = output; return this; }
+  dispose() {}
+}
+
+export class Compressor {
+  toDestination() { this.output = "destination"; return this; }
   dispose() {}
 }
 
 export class Reverb {
-  connect() { return this; }
+  connect(output) { this.output = output; return this; }
   dispose() {}
 }
 
 export class PolySynth {
   calls = [];
   constructor() { synths.push(this); }
-  chain(output) { this.output = output; }
+  chain(output, effect) { this.output = output; this.effect = effect; }
   triggerAttackRelease(notes) { this.calls.push(notes); }
   releaseAll() {}
   dispose() { this.disposed = true; }
