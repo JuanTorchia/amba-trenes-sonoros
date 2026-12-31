@@ -34,7 +34,6 @@ type AnyPolySynth = Tone.PolySynth<any>;
 type LineVoice = {
   synth: AnyPolySynth;
   volume: Tone.Volume;
-  muted: boolean;
 };
 
 function buildSynth(kind: SynthKind): AnyPolySynth {
@@ -72,10 +71,13 @@ export class TrainsConductor {
   private reverb: Tone.Reverb | null = null;
   private started = false;
 
-  private readonly lines: LineDefinition[];
+  // Las preferencias viven también antes del primer play y durante la pausa.
+  private readonly mix = new Map<string, { synth: SynthKind; db: number; muted: boolean }>();
 
   constructor(lines: LineDefinition[]) {
-    this.lines = lines;
+    for (const { id, synth } of lines) {
+      this.mix.set(id, { synth, db: 0, muted: false });
+    }
   }
 
   async start(): Promise<void> {
@@ -85,11 +87,12 @@ export class TrainsConductor {
     this.masterVolume = new Tone.Volume(-6).toDestination();
     this.reverb = new Tone.Reverb({ decay: 3, wet: 0.25 }).connect(this.masterVolume);
 
-    for (const line of this.lines) {
+    for (const [id, line] of this.mix) {
       const synth = buildSynth(line.synth);
-      const volume = new Tone.Volume(0);
+      const volume = new Tone.Volume(line.db);
+      volume.mute = line.muted;
       synth.chain(volume, this.reverb);
-      this.voices.set(line.id, { synth, volume, muted: false });
+      this.voices.set(id, { synth, volume });
     }
 
     this.started = true;
@@ -109,16 +112,22 @@ export class TrainsConductor {
   }
 
   setMuted(lineId: string, muted: boolean): void {
+    const line = this.mix.get(lineId);
+    if (!line || line.muted === muted) return;
+    line.muted = muted;
+
     const voice = this.voices.get(lineId);
     if (!voice) return;
-    voice.muted = muted;
     voice.volume.mute = muted;
+    if (!muted) voice.volume.volume.value = line.db;
   }
 
   setLineVolumeDb(lineId: string, db: number): void {
-    const voice = this.voices.get(lineId);
-    if (!voice) return;
-    voice.volume.volume.rampTo(db, 0.1);
+    const line = this.mix.get(lineId);
+    if (!line) return;
+    line.db = db;
+    // Tone.Volume usa el propio nivel para silenciar la salida.
+    if (!line.muted) this.voices.get(lineId)?.volume.volume.rampTo(db, 0.1);
   }
 
   setMasterVolumeDb(db: number): void {
@@ -141,7 +150,7 @@ export class TrainsConductor {
 
     for (const [lineId, notes] of byLine) {
       const voice = this.voices.get(lineId);
-      if (!voice || voice.muted) continue;
+      if (!voice || this.mix.get(lineId)?.muted) continue;
       // Nos quedamos con hasta 4 notas distintas por línea para no saturar.
       const unique = Array.from(new Set(notes)).slice(0, 4);
       voice.synth.triggerAttackRelease(unique, "2n");

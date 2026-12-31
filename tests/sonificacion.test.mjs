@@ -63,10 +63,13 @@ test("silenciar y regular una línea deja a la otra independiente", async (t) =>
   await engine.start();
   const [sur, norte] = synths;
   engine.setLineVolumeDb("norte", -12);
+  assert.equal(sur.output.volume.value, 0);
   engine.setMuted("sur", true);
+  const silenced = sur.output.volume.value;
+  engine.setLineVolumeDb("sur", -9);
   engine.playTick(trains);
   assert.equal(sur.output.mute, true);
-  assert.equal(sur.output.volume.value, 0);
+  assert.equal(sur.output.volume.value, silenced);
   assert.equal(norte.output.mute, false);
   assert.equal(norte.output.volume.value, -12);
   assert.deepEqual(sur.calls, []);
@@ -74,6 +77,43 @@ test("silenciar y regular una línea deja a la otra independiente", async (t) =>
   engine.setMuted("sur", false);
   engine.playTick(trains);
   assert.equal(sur.output.mute, false);
+  assert.equal(sur.output.volume.value, -9);
   assert.deepEqual(sur.calls, [["C3"]]);
   assert.deepEqual(norte.calls, [["C4"], ["C4"]]);
+});
+
+test("los ajustes previos a escuchar están vigentes en el primer pulso", async (t) => {
+  const engine = conductor(t);
+  engine.setMuted("sur", true);
+  engine.setLineVolumeDb("norte", -18);
+  assert.equal(synths.length, 0);
+  await engine.start();
+  engine.playTick(getActiveTrainsAt(485));
+  const [sur, norte] = synths;
+  assert.deepEqual(sur.calls, []);
+  assert.equal(sur.output.mute, true);
+  assert.deepEqual(norte.calls, [["C4"]]);
+  assert.equal(norte.output.volume.value, -18);
+});
+
+test("al reanudar se conserva la mezcla con los cambios de la pausa", async (t) => {
+  const engine = conductor(t);
+  const trains = getActiveTrainsAt(485);
+  await engine.start();
+  engine.setLineVolumeDb("sur", -8);
+  engine.setLineVolumeDb("norte", -10);
+  engine.setMuted("norte", true);
+  engine.stop();
+  engine.playTick(trains);
+  assert.ok(synths.every(s => s.disposed && !s.calls.length));
+  engine.setLineVolumeDb("sur", -15);
+  await engine.start();
+  engine.playTick(trains);
+  const [, , sur, norte] = synths;
+  assert.equal(sur.output.volume.value, -15);
+  assert.deepEqual(sur.calls, [["C3"]]);
+  assert.equal(norte.output.mute, true);
+  assert.deepEqual(norte.calls, []);
+  engine.setMuted("norte", false);
+  assert.equal(norte.output.volume.value, -10);
 });
