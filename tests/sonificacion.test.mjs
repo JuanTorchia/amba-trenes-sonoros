@@ -60,11 +60,22 @@ test("cada línea recibe hasta cuatro notas distintas por pulso", async (t) => {
 test("la mezcla completa pasa por el limitador antes de la salida", async (t) => {
   const engine = conductor(t);
   await engine.start();
-  for (const { effect: reverb } of synths) {
-    const limiter = reverb.output.output;
-    assert.ok(limiter instanceof Compressor);
-    assert.equal(limiter.output, "destination");
-  }
+  assert.equal(synths.length, getLines().length);
+  const master = synths[0].effect.output;
+  const limiter = master.output;
+  for (const { effect: reverb } of synths) assert.equal(reverb.output, master);
+  assert.equal(master.volume.value, -15);
+  assert.ok(limiter instanceof Compressor);
+  assert.deepEqual(limiter.options, {
+    threshold: -6,
+    knee: 0,
+    ratio: 20,
+    attack: 0.001,
+    release: 0.25,
+  });
+  assert.equal(limiter.output, "destination");
+  engine.stop();
+  assert.equal(limiter.disposed, true);
 });
 
 test("silenciar y regular una línea deja a la otra independiente", async (t) => {
